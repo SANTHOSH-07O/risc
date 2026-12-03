@@ -1,0 +1,39 @@
+# generated memory images and simulation output
+build/
+*.hex
+*.lst
+output.hex
+
+# generated images
+gray_output.png
+input_resized.png
+reference_gray.png
+image_info.txt
+
+# Vivado
+vivado/riscv_pipeline/
+*.jou
+*.log
+*.str
+.Xil/
+vivado_*.backup.*
+xsim.dir/
+webtalk*.jou
+webtalk*.log
+
+# Icarus Verilog
+cpu_sim
+*.vcd
+*.vvp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
