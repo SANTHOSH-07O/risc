@@ -1,4 +1,6 @@
 // alu.v - 32-bit ALU for RV32I
+
+`timescale 1ns/1ps
 `include "riscv_defs.vh"
 
 module alu (

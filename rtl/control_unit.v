@@ -1,4 +1,6 @@
 // control_unit.v - main decoder + ALU decoder (used in the ID stage)
+
+`timescale 1ns/1ps
 `include "riscv_defs.vh"
 
 module control_unit (

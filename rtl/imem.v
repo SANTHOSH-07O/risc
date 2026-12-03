@@ -1,6 +1,7 @@
 // imem.v - instruction memory (ROM), word-organised, asynchronous read.
 // Loaded from a hex file (one 32-bit word per line) produced by the assembler.
 
+`timescale 1ns/1ps
 module imem #(
     parameter DEPTH     = 4096,              // words (16 KB)
     parameter INIT_FILE = "program.hex"

@@ -5,6 +5,7 @@
 // Control  : branch taken / JAL / JALR resolved in EX (pc_src = 1).
 //            -> flush IF/ID and ID/EX (2-cycle penalty).
 
+`timescale 1ns/1ps
 module hazard_unit (
     input  wire       idex_mem_read,
     input  wire [4:0] idex_rd,

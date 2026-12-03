@@ -1,4 +1,6 @@
 // imm_gen.v - immediate generator for all RV32I formats (I, S, B, U, J)
+
+`timescale 1ns/1ps
 `include "riscv_defs.vh"
 
 module imm_gen (

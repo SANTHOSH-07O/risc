@@ -155,14 +155,25 @@ puts "----------------------------------------------------------------"
 
 # ------------------------------------------------------------ run the simulation
 if {$RUN_SIM} {
+    # Clear any output from a previous run so its presence afterwards is proof
+    # that *this* run produced it.
+    file delete -force $OUT_HEX
+
     puts " launching behavioral simulation (runtime: $SIM_TIME) ..."
     puts " the program stops itself when the DONE flag is written."
     puts ""
     launch_simulation
-    # launch_simulation already honours xsim.simulate.runtime = all, but in GUI
-    # mode it can stop at the default 1000ns, so push it along explicitly.
-    if {[catch {run $SIM_TIME} e]} {
-        puts " (run $SIM_TIME returned: $e -- simulation most likely already finished)"
+
+    # launch_simulation honours xsim.simulate.runtime, so the program has
+    # normally already hit $finish by now. Only nudge it along if it has not:
+    # issuing 'run all' on a finished simulation RESTARTS it, and the program
+    # then sits in its halt loop until the 50M-cycle timeout -- minutes wasted
+    # for nothing.
+    if {![file exists $OUT_HEX]} {
+        puts " simulation has not finished yet -- running '$SIM_TIME' ..."
+        if {[catch {run $SIM_TIME} e]} {
+            puts " (run $SIM_TIME returned: $e)"
+        }
     }
     puts ""
     if {[file exists $OUT_HEX]} {

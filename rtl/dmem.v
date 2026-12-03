@@ -10,6 +10,7 @@
 //   0x0000_0100 : input  pixels, one word each, 0x00RRGGBB      (N words)
 //   0x100 + 4*N : output pixels, one word each, 0x000000YY      (N words)
 
+`timescale 1ns/1ps
 module dmem #(
     parameter DEPTH     = 262144,            // words (1 MB) - enough for 256x256
     parameter INIT_FILE = "image.hex"

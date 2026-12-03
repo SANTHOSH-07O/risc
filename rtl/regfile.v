@@ -2,6 +2,7 @@
 // x0 is hard-wired to zero. Internal write->read bypass so an instruction in
 // ID sees a value being written back in the same cycle by WB.
 
+`timescale 1ns/1ps
 module regfile (
     input  wire        clk,
     input  wire        we,

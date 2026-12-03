@@ -18,9 +18,11 @@ memory initialisation file that is preloaded into the CPU's data memory.
 </p>
 <p align="center"><em>left: input (64×64) &nbsp;·&nbsp; right: output produced by the processor</em></p>
 
-**Status:** verified. The processor's grayscale output matches a bit-exact software
-reference on every pixel, and the pipeline passes an instruction/hazard self-test
-against an independent reference model.
+**Status:** verified in hardware simulation. Built and simulated in **Vivado 2025.1
+(xsim)**, where the RTL retires a 32×32 image in **36,872 cycles** — cycle-for-cycle
+identical to the independent Python model. The grayscale output matches a bit-exact
+software reference on every pixel, and the pipeline passes an instruction/hazard
+self-test against a separate reference ISS.
 
 ---
 

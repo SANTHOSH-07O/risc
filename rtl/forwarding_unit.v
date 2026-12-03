@@ -4,6 +4,7 @@
 //   2'b10 : forward from EX/MEM  (instruction 1 ahead)
 //   2'b01 : forward from MEM/WB  (instruction 2 ahead)
 
+`timescale 1ns/1ps
 module forwarding_unit (
     input  wire [4:0] idex_rs1,
     input  wire [4:0] idex_rs2,

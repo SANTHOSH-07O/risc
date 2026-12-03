@@ -6,6 +6,8 @@
 //   * Load-use hazard: 1-cycle stall
 //   * Branches / JAL / JALR resolved in EX: 2-cycle flush when taken
 //     (static predict-not-taken)
+
+`timescale 1ns/1ps
 `include "riscv_defs.vh"
 
 module riscv_core (

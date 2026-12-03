@@ -1,5 +1,7 @@
 // riscv_soc.v - top level: core + instruction memory + data memory
 
+`timescale 1ns/1ps
+
 module riscv_soc #(
     parameter IMEM_DEPTH = 4096,
     parameter DMEM_DEPTH = 262144,
