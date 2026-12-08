@@ -37,3 +37,10 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# watch.py runtime folders
+inbox/
+outbox/
+processed/
+failed/
+watch.log

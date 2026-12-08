@@ -51,6 +51,59 @@ To run the actual Verilog, see **Vivado** or **Icarus Verilog** below.
 
 ---
 
+## Unattended batch mode — drop images in, get results out
+
+No paths to edit, no commands to retype, nobody has to be watching:
+
+```bash
+python watch.py
+```
+
+Leave it running. Drop any number of images into `inbox/` — from Explorer, a
+phone transfer, a script — and the grayscale results appear in `outbox/` named
+after the originals. Processed files move to `processed/`. Stop with Ctrl+C.
+
+```
+[08:19:12] watching  C:\Users\...\risc\inbox
+[08:19:19] -> holiday.jpg
+[08:19:19]    64x48 = 3072 pixels
+[08:19:19]    pixels=3072  cycles=110600  CPI=1.091
+[08:19:19]    PASS -> outbox/holiday_gray.png
+```
+
+| Option | Effect |
+|---|---|
+| `--size 128` | bigger images (longest side, max 256) |
+| `--engine xsim` | run the **real Verilog** through Vivado for every image, instead of the model |
+| `--once` | process what is already in the inbox, then exit |
+| `--inbox D:\photos` | watch a different folder |
+| `--keep` | leave originals where they are |
+
+It waits for a file to finish copying before reading it, so dropping a large
+image over a network share is safe. A file that still will not decode after ten
+tries goes to `failed/` rather than blocking the queue.
+
+`--engine xsim` reuses the Vivado project through `vivado/run_once.tcl`, so only
+the first image pays the project-creation cost. It needs `vivado` on PATH, or
+pass `--vivado "C:/Xilinx/Vivado/2025.1/bin/vivado.bat"`.
+
+### Using the laptop camera instead of a file
+
+```bash
+python -m pip install opencv-python
+python tools/capture.py --preview      # SPACE to shoot
+```
+
+The frame lands in `inbox/`, where `watch.py` picks it up.
+
+This changes only where the *file* comes from. The processor never sees a
+camera — there is no camera interface in the RTL, no streaming and no frame
+buffer. The captured frame becomes a `.png`, then `image.hex`, exactly as an
+uploaded photo does. If your specification says the image must be uploaded
+rather than captured, use the upload path and leave this script unused.
+
+---
+
 ## Running the Verilog in Vivado (automated)
 
 You do **not** need Synthesis or Implementation. This is a Behavioral Simulation.
@@ -191,7 +244,11 @@ the pixel counts below are for a square image:
 | `sim/pipeline_model.py` | Cycle-accurate Python model of the same pipeline |
 | `sim/selftest.py` | Checks the pipeline against a reference ISS on `test_all.s` |
 | `vivado/build_vivado.tcl` | One-shot Vivado project + simulation script |
+| `vivado/run_once.tcl` | Re-simulate without rebuilding the project (used by `watch.py --engine xsim`) |
+| `tools/capture.py` | Optional: grab a webcam frame as an image source |
 | `prepare.py` | image + program → `build/` in one command |
+| `watch.py` | Unattended: watches `inbox/`, writes results to `outbox/` |
+| `docs/STAGES.md` | **Which RTL file implements which pipeline stage** |
 | `run_sim.sh` | Whole flow with Icarus Verilog |
 | `run_model.sh` | Whole flow with the Python model |
 
@@ -211,13 +268,17 @@ PC─► imem    ├──║──►──┤ decode   ├──║──►�
                     ▲ forwarding: EX/MEM ──► EX, MEM/WB ──► EX ◄──────────────┘
 ```
 
-| Stage | Work done |
-|---|---|
-| **IF** | `PC → imem`, `PC+4`, or the branch target when `pc_src = 1` |
-| **ID** | Split instruction fields, read rs1/rs2, build the immediate, generate control signals |
-| **EX** | Forwarding muxes, ALU, branch comparison, branch/JAL/JALR target |
-| **MEM** | Load/store to data memory (LB, LH, LW, LBU, LHU, SB, SH, SW) |
-| **WB** | Choose ALU result, memory data or PC+4 and write it to `rd` |
+All five stages live in `rtl/riscv_core.v`; the other RTL files are components
+the stages use. **[docs/STAGES.md](docs/STAGES.md) maps every stage to its exact
+line range and every file to the stage it serves.**
+
+| Stage | Lines in `riscv_core.v` | Work done |
+|---|---|---|
+| **IF** | 37–50 | `PC → imem`, `PC+4`, or the branch target when `pc_src = 1` |
+| **ID** | 67–100 | Split instruction fields, read rs1/rs2, build the immediate, generate control signals |
+| **EX** | 134–180 | Forwarding muxes, ALU, branch comparison, branch/JAL/JALR target |
+| **MEM** | 201–208 | Load/store to data memory (LB, LH, LW, LBU, LHU, SB, SH, SW) |
+| **WB** | 227–233 | Choose ALU result, memory data or PC+4 and write it to `rd` |
 
 ### Hazard handling
 
